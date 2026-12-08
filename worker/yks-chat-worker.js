@@ -1198,7 +1198,7 @@ async function gender(request, env, origin) {
    the set. The page only ADDS flags from this: low quality → no portfolio PDF, no WhatsApp step,
    "[Low quality]" first in the owner's email. It never blocks an application and the applicant never
    sees any of it. Gemini first (multi-image), Llama 4 Scout joins as a hedge. */
-const QUALITY_BUDGET_MS = 14000, QUALITY_HEDGE_MS = 3000, QUALITY_MAX_IMG = 160000, QUALITY_MAX_N = 12;
+const QUALITY_BUDGET_MS = 20000, QUALITY_HEDGE_MS = 4000, QUALITY_MAX_IMG = 160000, QUALITY_MAX_N = 12;
 const QUALITY_AI = 0.7;   // any single photo at or above this → stock / AI / downloaded → low quality
 const QUALITY_PROMPT = 'You screen photo submissions for a selective, editorial fashion casting board. The applicant uploaded the numbered photos; every photo must show the SAME one real person, the applicant herself. ' +
   'For EACH photo return: "person": a letter for who is shown — "A" for the main person (the one in most photos), "B", "C"... for anyone who looks like a different individual (compare face shape, skin, hair, age and build carefully; different-looking people get different letters; "-" if no person is visible); ' +
@@ -1281,7 +1281,7 @@ async function geminiQuality(env, images, ms, from = 0) {
   for (const model of models) {
     const left = ms - (Date.now() - start);
     if (left < 1500) break;
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), models.length > 1 ? Math.max(3000, Math.min(left, 8000)) : left);
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), models.length > 1 ? Math.max(3000, Math.min(left, 12000)) : left);
     try {
       const call = gen => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`, {
         method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' },
@@ -1356,7 +1356,7 @@ async function quality(request, env, origin) {
         .finally(() => { running--; if (!settled) { if (next < tries.length) launch(); else if (!running) finish({ error: errors.join('; ') || 'no model' }); } });
     };
     launch();
-    // Scout at 3 s, a second Gemini model at 6 s (or sooner when one fails: the .finally launches the next)
+    // Scout at 4 s, a second Gemini model (full Flash) at 8 s (or sooner when one fails: the .finally launches the next)
     hedge = setTimeout(() => { if (!settled && next < tries.length) { launch(); hedge = setTimeout(() => { if (!settled && next < tries.length) launch(); }, QUALITY_HEDGE_MS); } }, QUALITY_HEDGE_MS);
   });
   if (r.error) {

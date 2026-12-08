@@ -703,7 +703,7 @@
      quality set still submits normally, gets "[Low quality]" first in the owner's email, no portfolio
      PDF and no WhatsApp step; the applicant sees the usual friendly close. Any failure or timeout of
      the vision call → "Quality check unavailable" + only the local rules (vitals, dark / low-res). */
-  var QUALITY_URL = 'https://yks-chat.ysuresh634.workers.dev/quality', QUALITY_TIMEOUT = 15500, QUALITY_AI = 0.7;
+  var QUALITY_URL = 'https://yks-chat.ysuresh634.workers.dev/quality', QUALITY_TIMEOUT = 21500, QUALITY_AI = 0.7;
   function qualityShot(blob) {   // → { d: base64 JPEG ≤384 px, l: mean luma 0-255 } or null; never rejects
     return new Promise(function (res) {
       if (!blob) return res(null);
