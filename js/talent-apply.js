@@ -696,6 +696,96 @@
   function aiPhotosFlag(ai) {
     return 'AI-looking photos (likely generated, ' + Math.round(ai.ai_generated * 100) + '%) \u2014 check before sharing';
   }
+  /* ── quality gate: is this a real, portfolio-grade set of ONE person? ──
+     The YKS worker's /quality vision check looks at EVERY photo (384 px copies made on the phone) in
+     one call, so it can compare faces across the set and spot graphics, text overlays, stock / AI /
+     downloaded images and dark casual selfies. The vitals are checked here too. Review-only: a low-
+     quality set still submits normally, gets "[Low quality]" first in the owner's email, no portfolio
+     PDF and no WhatsApp step; the applicant sees the usual friendly close. Any failure or timeout of
+     the vision call → "Quality check unavailable" + only the local rules (vitals, dark / low-res). */
+  var QUALITY_URL = 'https://yks-chat.ysuresh634.workers.dev/quality', QUALITY_TIMEOUT = 15500, QUALITY_AI = 0.7;
+  function qualityShot(blob) {   // → { d: base64 JPEG ≤384 px, l: mean luma 0-255 } or null; never rejects
+    return new Promise(function (res) {
+      if (!blob) return res(null);
+      var done = false, u = '', t = setTimeout(function () { fin(null); }, 3000);
+      function fin(v) { if (done) return; done = true; clearTimeout(t); if (u) try { URL.revokeObjectURL(u); } catch (e) {} res(v); }
+      try {
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 384 / Math.max(w, h));
+            if (!w || !h) return fin(null);
+            var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+            var x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+            var l = -1;
+            try { var px = x.getImageData(0, 0, c.width, c.height).data, s = 0, n = 0; for (var i = 0; i < px.length; i += 64) { s += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]; n++; } l = n ? s / n : -1; } catch (e) {}
+            var d = c.toDataURL('image/jpeg', 0.75); fin(/^data:image\/jpeg;base64,/.test(d) ? { d: d.split(',')[1], l: l } : null);
+          } catch (e) { fin(null); }
+        };
+        im.onerror = function () { fin(null); };
+        u = URL.createObjectURL(blob); im.src = u;
+      } catch (e) { fin(null); }
+    });
+  }
+  // one at a time (memory on old phones); originals first, the phone-prepared JPEGs for any it can't decode (HEIC)
+  function qualityShots(list, prepReady) {
+    var out = [];
+    return list.reduce(function (p, e, i) { return p.then(function () { return qualityShot(e.file).then(function (s) { out[i] = s; }); }); }, Promise.resolve())
+      .then(function () {
+        if (out.every(Boolean)) return out;
+        return prepReady.then(function () {
+          return list.reduce(function (p, e, i) { return p.then(function () { if (out[i] || !e._prep) return; return qualityShot(e._prep).then(function (s) { out[i] = s; }); }); }, Promise.resolve());
+        }).then(function () { return out; });
+      }).then(null, function () { return out; });
+  }
+  function numIn(v) { var m = /(\d+(?:\.\d+)?)/.exec(String(v == null ? '' : v)); return m ? +m[1] : NaN; }
+  // same loose rules as the worker: only clearly impossible sets
+  function vitalsProblems(D) {
+    var out = [], b = numIn(D.bust), w = numIn(D.waist), h = numIn(D.hips), c = +D.height_cm;
+    if (isFinite(w) && w < 22) out.push('waist ' + w + '"');
+    if (isFinite(b) && isFinite(w) && b - w > 15) out.push('bust-waist ' + b + '/' + w);
+    if (isFinite(h) && isFinite(w) && w - h > 4) out.push('hips<waist ' + h + '/' + w);
+    if (isFinite(h) && isFinite(w) && h - w > 18) out.push('hips-waist ' + h + '/' + w);
+    if (isFinite(b) && (b < 26 || b > 50)) out.push('bust ' + b + '"');
+    if (c && isFinite(c) && (c < 142 || c > 191)) out.push('height ' + c + 'cm');
+    return out;
+  }
+  // → { low, premium, reasons[], scores, model, unavailable } ; never rejects
+  function askQuality(D, list, shotsP) {
+    var vp = vitalsProblems(D);
+    function local(shots, why) {
+      var r = vp.length ? ['implausible vitals: ' + vp.join(', ')] : [];
+      var poor = 0, n = 0;
+      list.forEach(function (e, i) {
+        var s = shots && shots[i], d = dims && dims.get(e.file); n++;
+        if ((s && s.l >= 0 && s.l < 60) || (d && Math.min(d[0], d[1]) < GOOD_SIDE) || e.file.size < 60 * 1024) poor++;
+      });
+      if (n && poor / n >= 0.6) r.push('mostly dark/low-res photos (' + poor + '/' + n + ', local check)');
+      return { low: r.length > 0, premium: false, reasons: r, scores: '', model: '', unavailable: why || 'unavailable' };
+    }
+    return shotsP.then(function (shots) {
+      var imgs = (shots || []).map(function (s) { return s && s.d; });
+      if (!imgs.filter(Boolean).length) return local(shots, 'no readable photos');
+      // keep photo numbers aligned with the email: an unreadable photo is skipped and its number noted
+      var idx = [], send = [];
+      imgs.forEach(function (d, i) { if (d && d.length <= 150000) { idx.push(i + 1); send.push(d); } });
+      var ctl = typeof AbortController === 'function' ? new AbortController() : null, t;
+      var call = fetch(QUALITY_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify({ images: send, vitals: { height_cm: D.height_cm, bust: D.bust, waist: D.waist, hips: D.hips } }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!(j && j.ok && Array.isArray(j.photos))) return local(shots, j && j.error || 'bad answer');
+          var renum = function (txt) { return String(txt).replace(/photo ([\d, ()%]+)/g, function (m, g) { return 'photo ' + g.replace(/\d+(?![\d%])/g, function (k) { return idx[+k - 1] || k; }); }); };
+          var r = (j.reasons || []).filter(function (x) { return !/vitals/.test(x); }).map(renum);
+          if (vp.length) r.push('implausible vitals: ' + vp.join(', '));
+          var scores = j.photos.map(function (p) { return (idx[p.n - 1] || p.n) + ':' + Math.round((+p.ai || 0) * 100); }).join(' ');
+          var aiHit = j.photos.some(function (p) { return +p.ai >= QUALITY_AI; });
+          return { low: r.length > 0, premium: !r.length && !!j.premium, reasons: r, scores: scores, aiHit: aiHit, model: j.model || '', score: j.score, unavailable: '' };
+        }, function () { return local(shots, 'unreachable'); });
+      return Promise.race([call, new Promise(function (res) { t = setTimeout(function () { if (ctl) ctl.abort(); res(local(shots, 'timeout')); }, QUALITY_TIMEOUT); })])
+        .then(function (r) { clearTimeout(t); return r; }, function () { clearTimeout(t); return local(shots, 'error'); });
+    }).then(null, function () { return local(null, 'error'); });
+  }
   function designName(D) { try { var g = window.YKSPortfolio.design(pdfData(D)); return [g.themeName, g.cover, g.profile, g.back].join(' \u00b7 '); } catch (e) { return ''; } }
   function portfolioLib() {
     return window.YKSPortfolio ? Promise.resolve() : new Promise(function (res, rej) {
@@ -706,7 +796,7 @@
   // A book over budget is rebuilt once a little lighter (still full-page sharp).
   function builtPortfolio(D) {
     // hard stop: a likely man must never reach html2canvas / jsPDF / the upload
-    if (D.male) return Promise.resolve(null);
+    if (D.male || D.lowQ) return Promise.resolve(null);
     function one(q) { return window.YKSPortfolio.blob(pdfData(D, q)).then(function (blob) { return b64(blob); }); }
     var work = portfolioLib().then(function () { return one(0); })
       .then(function (d) { return d.length > PDF_BUDGET ? one(0.8).then(function (d2) { return d2.length < d.length ? d2 : d; }, function () { return d; }) : d; })
@@ -901,6 +991,9 @@
     var nameMale = maleNameHit(D.name, 0), prepDone, prepReady = new Promise(function (res) { prepDone = res; });
     var genderP = genderPhotos(false).then(function (im) { return im.length ? im : prepReady.then(function () { return genderPhotos(true); }); })
       .then(function (im) { return askGender(D, im); }, function () { return null; });
+    var list0 = entries().slice();
+    var qualityP = askQuality(D, list0, qualityShots(list0, prepReady));
+    var qualityCapped = function () { return Promise.race([qualityP, wait(QUALITY_TIMEOUT + 9000).then(function () { return null; })]).then(null, function () { return null; }); };
     var genderCapped = function () { return Promise.race([genderP, wait(GENDER_TIMEOUT + 1500).then(function () { return null; })]).then(null, function () { return null; }); };
     var list = entries(), KEYS = SLOTS.map(function (x) { return x.k; });
     function fail(msg, opts) {
@@ -942,15 +1035,26 @@
         prepDone();
         say('Finishing your application\u2026');
         // verdict first: the portfolio library is not even loaded until we know this is not a likely man
-        return Promise.all([bioP, followP, genderCapped()]).then(function (r) {
-          var b = r[0] || {}, ai = r[2] || null;
+        return Promise.all([bioP, followP, genderCapped(), qualityCapped()]).then(function (r) {
+          var b = r[0] || {}, ai = r[2] || null, Q = r[3] || { low: vitalsProblems(D).length > 0, reasons: vitalsProblems(D).length ? ['implausible vitals: ' + vitalsProblems(D).join(', ')] : [], unavailable: 'timeout' };
           D.bio = b.about || ''; D.quote = b.quote || ''; D.bio_source = b.source || 'own words';
           D.male = maleVerdict(ai, nameMale);
-          D.aiPhotos = aiPhotosLikely(ai) ? 'likely' : '';
+          D.aiPhotos = aiPhotosLikely(ai) || Q.aiHit ? 'likely' : '';
           // review flags only: never shown to the applicant, never block the send
-          if (D.aiPhotos) FLAGS.unshift(aiPhotosFlag(ai));
+          if (aiPhotosLikely(ai) && !Q.aiHit) FLAGS.unshift(aiPhotosFlag(ai));
+          if (aiPhotosLikely(ai) && !Q.low) Q = { low: true, reasons: ['stock/AI: close-ups (' + Math.round(ai.ai_generated * 100) + '%)'], scores: Q.scores, model: Q.model, unavailable: Q.unavailable };
+          D.lowQ = !!Q.low; D.premium = !!Q.premium && !D.lowQ;
+          D.qualityNote = (Q.unavailable ? 'Quality check unavailable (' + Q.unavailable + ')' : 'Quality check ' + (Q.model || 'ok')) + (Q.scores ? '; AI/stock % per photo: ' + Q.scores : '');
+          FLAGS.push(D.qualityNote);
+          if (D.lowQ) {   // the intake script keeps ~200 chars of flags: this one goes first and stays short
+            var lq = Q.reasons.join('; ').replace(/implausible vitals/g, 'vitals').replace(/mostly dark\/blurry selfies/g, 'dark/blurry selfies').replace(/mostly dark\/low-res photos/g, 'dark/low-res photos');
+            FLAGS.unshift('[Low quality] ' + (lq.length > 170 ? lq.slice(0, 168) + '\u2026' : lq) + ' \u2192 no PDF/WA');
+          }
+          else if (D.premium) FLAGS.unshift('[Premium] strong professional set' + (Q.score != null ? ' (' + Math.round(Q.score * 100) + '%)' : ''));
+          else if (Q.unavailable) { /* already noted */ }
           // a likely man: flagged first in the email; the portfolio is never rendered or uploaded
           if (D.male) { FLAGS.unshift(maleFlag(ai, nameMale)); return { photos: P.photos, pdf: null, skipped: P.skipped, pdfSkipped: 'likely male' }; }
+          if (D.lowQ) return { photos: P.photos, pdf: null, skipped: P.skipped, pdfSkipped: 'low quality' };
           say('Preparing your portfolio\u2026');
           return builtPortfolio(D).then(function (pdf) {
             if (!pdf) FLAGS.push('Portfolio PDF not built on the applicant\u2019s phone');
@@ -962,7 +1066,7 @@
         if (up.skipped.length) say(up.skipped.length + ' extra photo' + (up.skipped.length > 1 ? 's' : '') + ' couldn\u2019t be read on this phone, so ' + (up.skipped.length > 1 ? 'they were' : 'it was') + ' left out. Sending the rest\u2026');
         else say('Sending your application\u2026 this can take a minute or two, keep this page open.');
         var hp = form.querySelector('[name=website]');
-        var design = D.male ? '' : designName(D);
+        var design = D.male || D.lowQ ? '' : designName(D);
         function bodyFor(ph, pdf, pdfSkip) { return JSON.stringify({
           fields: {
             name: D.name, phone: D.phone, email: D.email, city: D.city, instagram: D.handle, category: D.category,
@@ -974,6 +1078,7 @@
             height_cm: String(D.height_cm), height_ft_in: D.height_short, bust: D.bust, waist: D.waist, hips: D.hips, shoe: D.shoe, hair: D.hair, eyes: D.eyes,
             follow_verified: followVerified || '', flags: FLAGS.join('; '), source: source(), seconds_on_form: secs,
             app_id: APP_ID, portfolio_design: design, pdfSkipped: pdfSkip || '', aiPhotos: D.aiPhotos || '',
+            quality: D.lowQ ? 'low' : D.premium ? 'premium' : 'ok', quality_note: D.qualityNote || '',
             website: hp ? hp.value : '', botcheck: ''
           },
           photos: ph, pdf: pdf
@@ -1056,7 +1161,7 @@
   function success(D, pdfReady) {
     form.hidden = true; say('');
     var box = $('#taDone'); box.hidden = false;
-    if (D.male) {   // neutral close: no WhatsApp step, no portfolio (and no wording about why)
+    if (D.male || D.lowQ) {   // neutral close: no WhatsApp step, no portfolio (and no wording about why)
       var lead = $('#taDoneLead'); if (lead) lead.textContent = 'Thank you. I\u2019ll review your application and get in touch if there\u2019s a fit.';
       var slot = $('#taWaSlot'); if (slot) { slot.hidden = true; slot.style.display = 'none'; }
       var dlb = box.querySelector('.ta-dlbox'); if (dlb) { dlb.hidden = true; dlb.style.display = 'none'; }

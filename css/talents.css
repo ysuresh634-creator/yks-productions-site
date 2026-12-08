@@ -1064,3 +1064,17 @@ main{overflow-x:clip}
   .tal-stand{display:none}
   .tal-index span:nth-child(n+6){display:none}
 }
+
+/* photo standards (near the apply CTA) */
+.tal-std{border:1px solid var(--mag-line-2);border-radius:14px;padding:22px 22px 18px;margin:0 0 26px;max-width:860px;
+  background:linear-gradient(180deg,rgba(255,140,59,.06),rgba(255,255,255,.015))}
+.tal-std-k{font-family:var(--mag-mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mag-accent);margin:0 0 8px}
+.tal-std h4{font-family:var(--mag-display);font-size:22px;font-weight:600;color:var(--mag-ink);margin:0 0 8px;line-height:1.25}
+.tal-std-lede{font-size:14.5px;line-height:1.6;color:var(--mag-ink-2);margin:0 0 16px;max-width:64ch}
+.tal-std-list{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tal-std-list li{border-top:1px solid var(--mag-line);padding-top:10px;font-size:13.5px;line-height:1.5;color:var(--mag-soft)}
+.tal-std-list b{display:block;color:var(--mag-ink);font-weight:600;font-size:14.5px;margin-bottom:2px}
+.tal-std-foot{margin:0;font-size:13.5px;color:var(--mag-soft)}
+.tal-std-foot a{color:var(--mag-accent);text-decoration:underline}
+@media(max-width:760px){.tal-std{padding:18px 16px 14px}.tal-std-list{grid-template-columns:1fr 1fr}.tal-std h4{font-size:19px}}
+@media(max-width:380px){.tal-std-list{grid-template-columns:1fr}}
