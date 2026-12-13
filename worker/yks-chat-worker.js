@@ -1552,6 +1552,56 @@ async function adsim(request, env, origin) {
   return adsimJson(out, 200, origin);
 }
 
+/* ── /blockcheck — YKS Talents apply form: owner-requested block of ONE repeat applicant (Dec 2026) ──
+   The owner asked to block this person; everyone else is unaffected (the form still never blocks anyone else).
+   Only SHA-256 hashes of prefixed, normalised keys are stored, so the raw email / phone / Instagram are not in the source.
+   Normalisation (must match talent-apply.js):
+     email: lowercase, trim; for gmail.com / googlemail.com drop dots and any "+suffix" in the local part, domain → gmail.com
+     phone: digits only; compare the last 10 digits (handles +91, 0091, leading 0, spaces, dashes)
+     ig:    lowercase; from a URL take the path segment after instagram.com/; drop leading @, trailing /, ?query
+   Name is never a key. */
+const BLOCK_HASHES = [
+  'd35b1d93f4f250063afbe4b8e6265128ba75791d2995af4c808f9caa1babfd89',   // email
+  'cc9a8d407ef14d31c28106ae6df32f7166890a4f57f8d6b2a8e35acf683d067b',   // phone
+  'dcaa5798fac36470325d93608f83a257d2ac1a4557d85ff73a4bfe096ceb52f3'    // instagram
+];
+function blockNormEmail(v) {
+  let e = String(v || '').trim().toLowerCase();
+  const at = e.lastIndexOf('@');
+  if (at < 1) return e;
+  let local = e.slice(0, at), dom = e.slice(at + 1);
+  if (dom === 'gmail.com' || dom === 'googlemail.com') { local = local.split('+')[0].replace(/\./g, ''); dom = 'gmail.com'; }
+  return local + '@' + dom;
+}
+function blockNormPhone(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  return d.length >= 10 ? d.slice(-10) : d;
+}
+function blockNormIg(v) {
+  let h = String(v || '').trim().toLowerCase();
+  const m = /instagram\.com\/([^/?#\s]*)/.exec(h);
+  if (m) h = m[1];
+  return h.replace(/^@+/, '').replace(/\/+$/, '');
+}
+async function blockSha(s) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function blockcheck(request, origin) {
+  if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ ok: false, error: 'origin' }, 403, origin);
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: 'bad_json' }, 400, origin); }
+  body = body && typeof body === 'object' ? body : {};
+  const keys = [];
+  if (body.email) keys.push('email:' + blockNormEmail(body.email));
+  if (body.phone) keys.push('phone:' + blockNormPhone(body.phone));
+  const ig = body.instagram || body.handle;
+  if (ig) keys.push('ig:' + blockNormIg(ig));
+  let blocked = false;
+  for (const k of keys) if (BLOCK_HASHES.includes(await blockSha(k))) blocked = true;
+  return json({ ok: true, blocked }, 200, origin);
+}
+
 /* ── worker ────────────────────────────────────────────────── */
 
 export default {
@@ -1572,6 +1622,7 @@ export default {
     if (new URL(request.url).pathname === '/bio') return bio(request, env, origin);
     if (new URL(request.url).pathname === '/gender') return gender(request, env, origin);
     if (new URL(request.url).pathname === '/quality') return quality(request, env, origin);
+    if (new URL(request.url).pathname === '/blockcheck') return blockcheck(request, origin);
 
     // per-IP daily cap so a bot can never burn the free allocation
     if (env.CHAT_KV) {
