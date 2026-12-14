@@ -30,8 +30,8 @@ SKIP = {'casting-india.html', 'contact-sheet.html', 'cs-couple.html', 'cs-rukmin
 
 # Pages that must never carry a talent's face into a public forum.
 TALENT_CARD = {
-    'talents.html': ('og-talents.jpg', 'YKS Talents — editorial portfolios of talent across India and the Middle East'),
-    'talents/apply.html': ('og-talent-apply.jpg', 'Create your free modelling portfolio on YKS Talents — no fees, women 18–34'),
+    'talents.html': ('og-talents.jpg', 'YKS Talents — Fashion · Beauty · Lookbook, a free editorial portfolio page'),
+    'talents/apply.html': ('og-talent-apply.jpg', 'Fashion · Beauty · Lookbook — a free, editorial portfolio page on YKS Talents'),
     'find-models.html': ('og-talents.jpg', 'YKS Talents — find models for your shoot in India and the Middle East'),
 }
 for c in json.load(io.open(P('_data', 'cities.json'), encoding='utf-8'))['cities']:

@@ -115,14 +115,8 @@ def talent_card(dst, kicker, headline, sub):
 
 made = []
 
-# roster / casting / apply
+# casting (brand brief) card. og-talents.jpg and og-talent-apply.jpg are photo cards made by tools/build-talent-og-cards.py - do not typeset them here.
 for name, kicker, head, sub in [
-    ('og-talents', 'YKS Talents · India',
-     ['The roster', '*models · actors · creators'],
-     'Cast from it, or join it. Free for talent, anywhere in India.'),
-    ('og-talent-apply', 'Join the roster · India',
-     ['Modelling work,', '*without the fee'],
-     'No registration fee. No portfolio package. Open across India.'),
     ('og-casting', 'Casting · India',
      ['Send a brief,', '*get a shortlist'],
      'Models, actors and creators for shoots anywhere in India.'),

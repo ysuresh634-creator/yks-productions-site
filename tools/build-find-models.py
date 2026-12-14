@@ -101,8 +101,8 @@ page = f'''<!DOCTYPE html>
 <meta property="og:title" content="Find &amp; Book Models and Talent for Your Shoot in India &amp; Dubai — YKS Talents" />
 <meta property="og:description" content="Browse curated portfolios of models, influencers, creators and actors across India and Dubai, or send a free brief and get faces matched to your shoot." />
 <meta property="og:url" content="{URL}" />
-<meta property="og:image" content="{SITE}/assets/og/og-talents.jpg" />
-<meta property="og:image:secure_url" content="{SITE}/assets/og/og-talents.jpg" />
+<meta property="og:image" content="{SITE}/assets/og/og-talents.jpg?v=20261214" />
+<meta property="og:image:secure_url" content="{SITE}/assets/og/og-talents.jpg?v=20261214" />
 <meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -111,7 +111,7 @@ page = f'''<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Find &amp; Book Models and Talent for Your Shoot in India &amp; Dubai — YKS Talents" />
 <meta name="twitter:description" content="Curated portfolios of models, influencers, creators and actors across India and Dubai. Free to browse, free to brief." />
-<meta name="twitter:image" content="{SITE}/assets/og/og-talents.jpg" />
+<meta name="twitter:image" content="{SITE}/assets/og/og-talents.jpg?v=20261214" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png" />
 <link rel="apple-touch-icon" href="/assets/favicon-192.png" />

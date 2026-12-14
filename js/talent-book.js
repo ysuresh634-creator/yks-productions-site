@@ -56,7 +56,7 @@
         '<p class="tal-kicker">Book this face</p>' +
         '<h2>Three questions. <em>One number back.</em></h2>' +
         '<p>Tell me when, what the pictures are for, and who you are. I&rsquo;ll check she&rsquo;s free and come back with one all-in number covering the talent and the shoot. Nothing&rsquo;s charged here, and you&rsquo;re not committed to anything until you say so.</p>' +
-        '<p class="bk-cast" style="margin:.8em 0 0;font-size:.92em;opacity:.85">Looking to be cast? <a href="/talents/apply.html">Create your free portfolio here</a>. This desk is for brands booking talent.</p>' +
+        '<p class="bk-cast" style="margin:.8em 0 0;font-size:.92em;opacity:.85">Want your own portfolio page? <a href="/talents/apply.html">Create your free portfolio here</a>. This desk is for brands booking talent.</p>' +
       '</div>' +
       '<div class="bk-grid">' +
         '<div class="bk-form">' +
