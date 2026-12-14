@@ -263,7 +263,7 @@ def profile(t, plate):
 <link rel="stylesheet" href="/css/talents.css?v=90" />
 </head>
 <body>
-<script src="/js/contact.js?v=3"></script>
+<script src="/js/contact.js?v=4"></script>
 <script src="/js/stats.js?v=1" defer></script>
 
 <nav class="l-nav">
@@ -359,12 +359,13 @@ def profile(t, plate):
   </div>
 </footer>
 
-<script src="/js/rail.js?v=6"></script>
+<script src="/js/rail.js?v=7"></script>
 <script src="/js/talent-names.js?v=2"></script>
 <script src="/js/talent-profile.js?v=6"></script>
-<script src="/js/talent-book.js?v=4"></script>
+<script src="/js/talent-book.js?v=5"></script>
 <script src="/js/keep.js?v=1"></script>
 <script src="/js/landing.js?v=25"></script>
+<script src="/js/wa-gate.js?v=1" defer></script>
 </body>
 </html>
 '''

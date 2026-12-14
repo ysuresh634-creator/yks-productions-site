@@ -130,7 +130,7 @@ def page(g):
             'inLanguage': T['in_lang'],
             'datePublished': g.get('date', DATE),
             'dateModified': g.get('date', DATE),
-            'image': g.get('image_abs', f'{SITE}/assets/og/og-talents.jpg'),
+            'image': g.get('image_abs', f'{SITE}/assets/og/og-talents.jpg?v=20261214'),
             'author': {
                 '@type': 'Person',
                 '@id': f'{SITE}/#yedukrishna',
@@ -231,8 +231,8 @@ def page(g):
 <meta property="og:title" content="{esc(g['og_title'])}" />
 <meta property="og:description" content="{esc(g['desc'])}" />
 <meta property="og:url" content="{url}" />
-<meta property="og:image" content="{SITE}/assets/og/og-talents.jpg" />
-<meta property="og:image:secure_url" content="{SITE}/assets/og/og-talents.jpg" />
+<meta property="og:image" content="{SITE}/assets/og/og-talents.jpg?v=20261214" />
+<meta property="og:image:secure_url" content="{SITE}/assets/og/og-talents.jpg?v=20261214" />
 <meta property="og:image:type" content="image/jpeg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -243,7 +243,7 @@ def page(g):
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="{esc(g['og_title'])}" />
 <meta name="twitter:description" content="{esc(g['desc'])}" />
-<meta name="twitter:image" content="{SITE}/assets/og/og-talents.jpg" />
+<meta name="twitter:image" content="{SITE}/assets/og/og-talents.jpg?v=20261214" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png" />
 <link rel="apple-touch-icon" href="/assets/favicon-192.png" />

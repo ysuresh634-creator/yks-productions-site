@@ -302,7 +302,7 @@
   render();
 })();
 
-/* ══ Casting plan — the client describes the shoot and gets a real plan back before giving
+/* ══ Shoot plan — the client describes the shoot and gets a real plan back before giving
       any contact details. Value first: it is the client-side answer to the free portfolio
       we give talent. The engine refuses to quote a price or promise availability. ══ */
 (function () {
@@ -449,7 +449,7 @@
         /* ── cover ── */
         bg(NIGHT);
         logoBox(M, 60, 118, LIGHT);
-        tk('CASTING SHORTLIST', M, 300, 9, GOLD, { bold: true, ls: 3 });
+        tk('SHORTLIST', M, 300, 9, GOLD, { bold: true, ls: 3 });
         doc.setFont(HF, 'bold'); doc.setFontSize(44); ct(LIGHT);
         doc.text(String(items.length), M, 372);
         doc.setFontSize(30);
@@ -465,7 +465,7 @@
         items.forEach(function (it, i) {
           var c = it.card, code = (c.dataset.code || '').toUpperCase();
           doc.addPage(); bg(PAPER);
-          tk('CASTING SHORTLIST', M, 60, 8, INK, { bold: true, ls: 1.5 });
+          tk('SHORTLIST', M, 60, 8, INK, { bold: true, ls: 1.5 });
           tk(String(i + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0'), W - M, 60, 8, INK, { bold: true, ls: 1.5, align: 'right' });
           hair(M, 72, W - M, INK, 1.1);
           var iw = 268, ih = iw / 0.8, ix = W - M - iw, iy = 104;
@@ -473,7 +473,7 @@
           doc.setFont(HF, 'bold'); doc.setFontSize(34); ct(INK); doc.text(code, M, 150);
           tk((c.dataset.cat || 'talent') + '  ·  ' + (c.dataset.city || ''), M, 172, 9, INKSUB, { ls: 1.4 });
           var y = 212;
-          tk('CASTABLE FOR', M, y, 9, INKSUB, { bold: true, ls: 2 }); y += 22;
+          tk('SUITABLE FOR', M, y, 9, INKSUB, { bold: true, ls: 2 }); y += 22;
           doc.setFont(HF, 'normal'); doc.setFontSize(10); ct(INK);
           doc.splitTextToSize((c.dataset.tags || '').replace(/\s*·\s*/g, ' · '), iw - 40).forEach(function (ln) { doc.text(ln, M, y); y += 15; });
           y += 26;
@@ -494,7 +494,7 @@
           tk('YKSPRODUCTIONS893@GMAIL.COM', W - M, H - 40, 7.5, INKSUB, { ls: 1.1, align: 'right' });
         });
 
-        doc.save('YKS-casting-shortlist.pdf');
+        doc.save('YKS-talent-shortlist.pdf');
         return true;
       });
     });

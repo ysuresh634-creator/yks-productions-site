@@ -31,8 +31,8 @@
         "Eyes": "Dark brown",
         "Skin": "Medium fair"
       },
-      "bio": "A professional model and digital creator working across fashion, editorial and commercial print. She moves easily between the controlled language of a studio call and the faster, looser register of content — a range that makes her equally castable for a lookbook, a runway line-up or a campaign that has to live on a phone. On set she is a fast study: quick to take direction, precise with hands and jawline, and comfortable holding a look for as long as the frame needs.",
-      "shortBio": "Professional model and digital creator working across fashion, editorial and commercial print. Equally castable for a lookbook, a runway line-up or a campaign built for a phone.",
+      "bio": "A professional model and digital creator working across fashion, editorial and commercial print. She moves easily between the controlled language of a studio call and the faster, looser register of content — a range that makes her equally bookable for a lookbook, a runway line-up or a campaign that has to live on a phone. On set she is a fast study: quick to take direction, precise with hands and jawline, and comfortable holding a look for as long as the frame needs.",
+      "shortBio": "Professional model and digital creator working across fashion, editorial and commercial print. Equally at home in a lookbook, a runway line-up or a campaign built for a phone.",
       "castableFor": [
         "Fashion / Editorial",
         "Runway",
@@ -118,7 +118,7 @@
         "Eyes": "Black",
         "Skin": "Normal"
       },
-      "bio": "I'm a model based in Ahmedabad. I'm cast for fashion, beauty, and commercial projects. I learn quickly on set, whether in a studio or on location, and respond well to direction, allowing me to work at a pace that suits the shoot.",
+      "bio": "I'm a model based in Ahmedabad. I work across fashion, beauty, and commercial projects. I learn quickly on set, whether in a studio or on location, and respond well to direction, allowing me to work at a pace that suits the shoot.",
       "shortBio": "Influencer | model · Ahmedabad",
       "castableFor": [
         "Fashion",
@@ -128,13 +128,8 @@
         "Product / E-com"
       ],
       "dir": "i01",
-      "cover": "01.jpg",
+      "cover": "06.jpg",
       "gallery": [
-        {
-          "file": "02.jpg",
-          "alt": "portfolio plate",
-          "label": "Portfolio"
-        },
         {
           "file": "03.jpg",
           "alt": "portfolio plate",
@@ -147,11 +142,6 @@
         },
         {
           "file": "05.jpg",
-          "alt": "portfolio plate",
-          "label": "Portfolio"
-        },
-        {
-          "file": "06.jpg",
           "alt": "portfolio plate",
           "label": "Portfolio"
         },

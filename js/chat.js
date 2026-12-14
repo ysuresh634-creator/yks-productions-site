@@ -43,7 +43,7 @@
     /\/talents\/apply/.test(location.pathname)
       ? "Hi Yedukrishna \u2014 I'd like to apply to the board. I'm 18 or over, and I know the application itself is the form on your site."
       : /\/talents|\/models-in-/.test(location.pathname)
-        ? "Hi Yedukrishna, I'm looking to cast talent from your roster."
+        ? "Hi Yedukrishna, I'm looking to book talent from your roster."
         : "Hi Yedukrishna, I'd like to enquire about a shoot.");
 
   /* On the talent + casting funnel, every route is a FORM — not a one-tap line

@@ -56,7 +56,7 @@
     events: 'event coverage', realestate: 'real estate films', fashion: 'fashion shoots',
     wedding: 'weddings', reels: 'reels and social content', hospitality: 'hotel and food shoots',
     portrait: 'portraits and headshots', marketing: 'brand marketing',
-    talent: 'YKS Talents', cast: 'casting talent for a shoot'
+    talent: 'YKS Talents', cast: 'booking talent for a shoot'
   };
   var SHORT = {
     adfilm: 'ad film', product: 'product shoot', corporate: 'corporate video', events: 'event shoot',
@@ -613,7 +613,7 @@
   function waText() {
     var it = intent();
     if (!it.service || it.audience === 'talent') return null;
-    if (it.audience === 'cast') return 'Hi Yedukrishna, I’m looking to cast talent for a shoot' + (it.cityName ? ' in ' + it.cityName : '') + '.';
+    if (it.audience === 'cast') return 'Hi Yedukrishna, I’m looking to book talent for a shoot' + (it.cityName ? ' in ' + it.cityName : '') + '.';
     return 'Hi Yedukrishna, I’d like a quote for ' + art(SHORT[it.service]) + (it.cityName ? ' in ' + it.cityName : '') + '.';
   }
 
@@ -732,7 +732,7 @@
       } else if (aud === 'cast') {
         head = 'Still casting' + (it.cityName ? ' in ' + it.cityName : '') + '?';
         line = 'Tell me the brief and the dates, and I’ll shortlist talent that fits.';
-        cta = phone ? 'Send the brief on WhatsApp' : 'Browse talent'; href = phone ? waHref('Hi Yedukrishna, I’m casting talent for a shoot' + (it.cityName ? ' in ' + it.cityName : '') + '.') : '/find-models.html'; ext = phone;
+        cta = phone ? 'Send the brief on WhatsApp' : 'Browse talent'; href = phone ? waHref('Hi Yedukrishna, I’m booking talent for a shoot' + (it.cityName ? ' in ' + it.cityName : '') + '.') : '/find-models.html'; ext = phone;
       } else {
         head = (it.service ? 'Planning ' + art(SHORT[it.service]) : 'Planning a shoot') + '?';
         line = 'Send me one line about it and I’ll reply with availability and a rough number. No forms, no obligation.';

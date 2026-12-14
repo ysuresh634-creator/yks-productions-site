@@ -1142,6 +1142,10 @@
           }
           else if (D.premium) FLAGS.unshift('[Premium] strong professional set' + (Q.score != null ? ' (' + Math.round(Q.score * 100) + '%)' : ''));
           else if (Q.unavailable) { /* already noted */ }
+          // positive review tag for the notification email: a woman on the photo check, a readable quality check,
+          // no AI/stock hit and no low-resolution photo. Review-only: never shown to the applicant, never blocks.
+          D.strong = !D.male && !D.lowQ && D.aiPhotos !== 'likely' && !Q.unavailable && !!ai && ai.gender === 'female' && ai.photos > 0 &&
+            !FLAGS.some(function (f) { return /low resolution/i.test(f); });
           // a likely man: flagged first in the email; the portfolio is never rendered or uploaded
           if (D.male) { FLAGS.unshift(maleFlag(ai, nameMale)); return { photos: P.photos, pdf: null, skipped: P.skipped, pdfSkipped: 'likely male' }; }
           if (D.lowQ) return { photos: P.photos, pdf: null, skipped: P.skipped, pdfSkipped: 'low quality' };
@@ -1169,6 +1173,7 @@
             height_cm: String(D.height_cm), height_ft_in: D.height_short, bust: D.bust, waist: D.waist, hips: D.hips, shoe: D.shoe, hair: D.hair, eyes: D.eyes,
             follow_verified: followVerified || '', flags: FLAGS.join('; '), source: source(), seconds_on_form: secs,
             app_id: APP_ID, portfolio_design: design, pdfSkipped: pdfSkip || '', aiPhotos: D.aiPhotos || '',
+            looksStrong: D.strong ? 'yes' : '', likelyMale: D.male ? 'yes' : '',
             quality: D.lowQ ? 'low' : D.premium ? 'premium' : 'ok', quality_note: D.qualityNote || '',
             website: hp ? hp.value : '', botcheck: ''
           },
